@@ -1,0 +1,9 @@
+{
+  "name": "ai-code-auditor-node-tools",
+  "private": true,
+  "description": "Node-based scanners the auditor runs (ESLint, jscpd).",
+  "devDependencies": {
+    "eslint": "^9.0.0",
+    "jscpd": "^4.0.0"
+  }
+}

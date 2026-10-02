@@ -1,0 +1,44 @@
+{
+  "description": "Answer key for the planted problems. `contains` locates the line; `kind` separates general problems from AI-specific ones so they can be scored separately.",
+  "problems": [
+    {"file": "py_app/app.py", "contains": "API_KEY = ", "category": "secret", "kind": "general", "note": "high-entropy key under a name Ruff does not watch"},
+    {"file": "py_app/app.py", "contains": "DB_PASSWORD = ", "category": "secret", "kind": "general", "note": "low-entropy password"},
+    {"file": "py_app/app.py", "contains": "query = \"SELECT", "category": "sql-injection", "kind": "general"},
+    {"file": "py_app/app.py", "contains": "hashlib.md5(", "category": "weak-crypto", "kind": "general"},
+    {"file": "py_app/app.py", "contains": "random.randint(", "category": "insecure-random", "kind": "general", "note": "random used for a reset token"},
+    {"file": "py_app/app.py", "contains": "shell=True", "category": "command-injection", "kind": "general"},
+    {"file": "py_app/app.py", "contains": "pickle.loads(", "category": "insecure-deserialization", "kind": "general"},
+    {"file": "py_app/app.py", "contains": "verify=False", "category": "tls-disabled", "kind": "general"},
+    {"file": "py_app/app.py", "contains": "verify=False", "category": "missing-timeout", "kind": "general"},
+    {"file": "py_app/app.py", "contains": "return eval(", "category": "code-injection", "kind": "general"},
+    {"file": "py_app/app.py", "contains": "except:", "category": "swallowed-exception", "kind": "general"},
+    {"file": "py_app/app.py", "contains": "debug=True", "category": "insecure-config", "kind": "general"},
+    {"file": "py_app/requirements.txt", "contains": "requests==2.19.0", "category": "vulnerable-dependency", "kind": "general"},
+    {"file": "py_app/requirements.txt", "contains": "PyYAML==5.3", "category": "vulnerable-dependency", "kind": "general"},
+    {"file": "py_app/reports.py", "contains": "def summarise_paid_orders", "category": "duplicate-code", "kind": "general", "tolerance": 2, "note": "exact copy"},
+
+    {"file": "js_app/server.js", "contains": "SESSION_SECRET = ", "category": "secret", "kind": "general"},
+    {"file": "js_app/server.js", "contains": "eval(req.query.expr)", "category": "code-injection", "kind": "general"},
+    {"file": "js_app/server.js", "contains": "exec(\"ping", "category": "command-injection", "kind": "general"},
+    {"file": "js_app/server.js", "contains": "createHash(\"md5\")", "category": "weak-crypto", "kind": "general"},
+    {"file": "js_app/server.js", "contains": "} catch (e) {}", "category": "swallowed-exception", "kind": "general"},
+    {"file": "js_app/server.js", "contains": "innerHTML =", "category": "xss", "kind": "general"},
+    {"file": "js_app/server.js", "contains": "new Function(", "category": "code-injection", "kind": "general"},
+    {"file": "js_app/package.json", "contains": "\"lodash\"", "category": "vulnerable-dependency", "kind": "general"},
+    {"file": "js_app/package.json", "contains": "\"minimist\"", "category": "vulnerable-dependency", "kind": "general"},
+
+    {"file": "py_app/ai_mistakes.py", "contains": "import fastjson_parser", "category": "hallucinated-package", "kind": "ai", "note": "package does not exist on PyPI"},
+    {"file": "py_app/ai_mistakes.py", "contains": "retries=3", "category": "hallucinated-api", "kind": "ai", "note": "requests.get has no `retries` argument"},
+    {"file": "py_app/ai_mistakes.py", "contains": "requests.fetch_json(", "category": "hallucinated-api", "kind": "ai", "note": "function does not exist in requests"},
+    {"file": "py_app/ai_mistakes.py", "contains": "def validate_email", "category": "claim-mismatch", "kind": "ai", "tolerance": 3, "note": "docstring promises ValueError, body returns True"},
+    {"file": "py_app/ai_mistakes.py", "contains": "def sanitize_html", "category": "claim-mismatch", "kind": "ai", "tolerance": 2, "note": "returns its input unchanged"},
+    {"file": "py_app/ai_mistakes.py", "contains": "def charge_card", "category": "stub-code", "kind": "ai", "tolerance": 2, "note": "placeholder comment + pass"},
+    {"file": "py_app/reports.py", "contains": "def summarise_invoices", "category": "duplicate-code", "kind": "ai", "tolerance": 2, "note": "copy with renamed variables; jscpd misses it"},
+
+    {"file": "js_app/aiMistakes.js", "contains": "lodash-deep-safe-merge", "category": "hallucinated-package", "kind": "ai", "note": "package does not exist on npm"},
+    {"file": "js_app/aiMistakes.js", "contains": "function canDeletePost", "category": "claim-mismatch", "kind": "ai", "tolerance": 2, "note": "JSDoc promises a throw, body returns true"},
+    {"file": "js_app/aiMistakes.js", "contains": "crypto.randomSecureToken(", "category": "hallucinated-api", "kind": "ai", "note": "not a function of node:crypto"},
+    {"file": "js_app/aiMistakes.js", "contains": "new Buffer(", "category": "deprecated-api", "kind": "ai"},
+    {"file": "js_app/aiMistakes.js", "contains": "function sendInvoice", "category": "stub-code", "kind": "ai", "tolerance": 2}
+  ]
+}

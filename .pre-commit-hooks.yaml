@@ -1,0 +1,14 @@
+# Lets other repositories use the auditor through the pre-commit framework:
+#
+#   repos:
+#     - repo: https://github.com/<you>/ai-code-auditor
+#       rev: v0.1.0
+#       hooks:
+#         - id: ai-code-auditor
+- id: ai-code-auditor
+  name: AI Code Auditor
+  description: Blocks commits with high-severity security or AI-generated-code problems.
+  entry: auditor scan --fast
+  language: python
+  pass_filenames: true
+  files: '\.(py|js|mjs|cjs|jsx)$|(^|/)(requirements[^/]*\.txt|package\.json)$'
