@@ -7,7 +7,18 @@ Existing scanners cover general security and quality; the auditor runs them
 together in one place, and adds checks for mistakes that are specific to
 AI-generated code, which single-file scanners cannot see.
 
+Two modes are planned: a **developer mode** that blocks high-severity problems
+in a pre-commit hook or CI, and a **learning mode** that explains each finding
+and how to fix it without blocking.
+
+**What it does not do:** it does not try to decide whether code was written by
+an AI. Code similarity cannot prove authorship, so the tool reports no
+"AI-generated" score. Similarity search is used only to find functions that
+duplicate logic already present in the same project.
+
 ## Status
+
+Work in progress. Phases 1–4 are implemented; the AI-specific checks are next.
 
 | Phase | What | Status |
 |---|---|---|
@@ -15,10 +26,10 @@ AI-generated code, which single-file scanners cannot see.
 | 2 | Changed files → Ruff → report → git hook, scoring script | done |
 | 3 | Runners for Ruff, ESLint, gitleaks, OSV.dev, jscpd, Semgrep; parallel runs; deduplication | done |
 | 4 | Tree-sitter parser for Python and JavaScript | done |
-| 5 | AI checks: security regression, project conventions, claim mismatch, hallucinated packages/APIs | next |
-| 6 | SARIF output, GitHub Actions, config file | |
-| 7 | React dashboard | |
-| 8 | Provenance / similarity check (optional) | |
+| 5 | AI-specific checks: hallucinated or suspicious packages, placeholder and stub code, swallowed exceptions, deprecated APIs | next |
+| 6 | Duplicate-logic detection inside the project (local code embeddings) | |
+| 7 | SARIF output, GitHub Actions, config file, learning mode | |
+| 8 | HTML report | |
 
 ## Setup
 
@@ -56,10 +67,11 @@ High-severity problems block the commit (exit code 1); change this with
 changed files ─┬─ Ruff ──────┐
                ├─ ESLint ────┤
                ├─ gitleaks ──┤   convert to       merge        text / JSON
-               ├─ OSV.dev ───┼─► one Finding ──► duplicates ──► (SARIF and
-               ├─ jscpd ─────┤   format                         dashboard
-               ├─ Semgrep ───┤                                  in phase 6-7)
-               └─ AI checks ─┘  (phase 5, built on the Tree-sitter parser)
+               ├─ OSV.dev ───┼─► one Finding ──► duplicates ──► (phase 1-4;
+               ├─ jscpd ─────┤   format                         SARIF and
+               ├─ Semgrep ───┤                                  HTML in phase 7-8)
+               ├─ AI checks ─┤  (phase 5, built on the Tree-sitter parser)
+               └─ duplicates ┘  (phase 6, local embeddings)
 ```
 
 | Folder | Contents |
@@ -70,6 +82,9 @@ changed files ─┬─ Ruff ──────┐
 | `auditor/parsing/` | Tree-sitter extraction of imports, functions, calls, comments |
 | `auditor/scoring.py` | Precision/recall per tool and combined, against `tests/fixtures` |
 | `tests/fixtures/` | Fake projects with planted problems + `expected.json` answer key |
+
+The keys and passwords in `tests/fixtures/` are fake values planted on purpose,
+so the auditor has something to find. They are not real credentials.
 
 **Fast vs full.** `--fast` (pre-commit) runs Ruff, ESLint, gitleaks and OSV.dev;
 `--full` (CI) adds jscpd and Semgrep, which are too slow for every commit.
