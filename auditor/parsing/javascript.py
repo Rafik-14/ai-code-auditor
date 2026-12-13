@@ -1,4 +1,9 @@
-"""JavaScript extractor (ES modules and CommonJS)."""
+"""JavaScript and TypeScript extractor (ES modules and CommonJS).
+
+The TypeScript grammar reuses the JavaScript node names, so one extractor serves
+both; the TypeScript-only shapes (typed parameters, `import x = require(...)`,
+abstract classes, class-body decorators) are handled where they appear.
+"""
 
 from __future__ import annotations
 
@@ -29,6 +34,12 @@ class JavaScriptExtractor(Extractor):
 
     # ---- imports ----------------------------------------------------------
     def _on_import_statement(self, node):
+        require_clause = next((c for c in node.named_children if c.type == "import_require_clause"), None)
+        if require_clause is not None:  # TypeScript: import fs = require("fs")
+            module = _string_value(require_clause.child_by_field_name("source"))
+            alias = next((text(c) for c in require_clause.named_children if c.type == "identifier"), None)
+            self.imports.append(Import(module, None, alias, line(node), "require"))
+            return False
         module = _string_value(node.child_by_field_name("source"))
         clause = next((c for c in node.children if c.type == "import_clause"), None)
         if clause is None:  # side-effect import: import "./polyfill"
@@ -76,6 +87,7 @@ class JavaScriptExtractor(Extractor):
         self.push_class(node, text(name) if name else "<class>")
 
     _on_class = _on_class_declaration
+    _on_abstract_class_declaration = _on_class_declaration  # TypeScript
 
     def _function(self, node) -> None:
         name = _function_name(node)
@@ -87,7 +99,7 @@ class JavaScriptExtractor(Extractor):
             line=line(node),
             end_line=end_line(node),
             params=_params(params_node),
-            decorators=[text(d).lstrip("@").strip() for d in node.children if d.type == "decorator"],
+            decorators=[text(d).lstrip("@").strip() for d in _decorators(node)],
             docstring=_jsdoc(node),
             is_async=any(c.type == "async" for c in node.children),
             class_name=self.current_class() if node.type == "method_definition" else None,
@@ -125,6 +137,8 @@ class JavaScriptExtractor(Extractor):
     def _record_call(self, node, target, args, is_new: bool) -> None:
         if target is None:
             return
+        if target.type == "non_null_expression" and target.named_children:  # TypeScript: obj.method!()
+            target = target.named_children[0]
         receiver, name = None, text(target)
         if target.type == "member_expression":
             receiver = text(target.child_by_field_name("object"))
@@ -187,6 +201,9 @@ def _params(node) -> list[str]:
         return [text(node)]
     params = []
     for p in node.named_children:
+        if p.type in ("required_parameter", "optional_parameter"):
+            # TypeScript: `name: Type = default`; keep the name only, like the JavaScript forms below.
+            p = p.child_by_field_name("pattern") or p
         if p.type == "identifier":
             params.append(text(p))
         elif p.type == "assignment_pattern":
@@ -196,6 +213,17 @@ def _params(node) -> list[str]:
         elif p.type != "comment":
             params.append(text(p))  # destructuring patterns, kept as written
     return params
+
+
+def _decorators(node) -> list:
+    """Decorators on the function itself, or (TypeScript) just before it in the class body."""
+    found = [d for d in node.children if d.type == "decorator"]
+    before = []
+    prev = node.prev_named_sibling
+    while prev is not None and prev.type == "decorator":
+        before.insert(0, prev)
+        prev = prev.prev_named_sibling
+    return before + found
 
 
 def _object_keys(obj) -> list[str]:

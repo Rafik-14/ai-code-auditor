@@ -35,7 +35,7 @@ class JscpdRunner(Runner):
         return "npm install --save-dev jscpd (in the project or next to the auditor)"
 
     def applies_to(self, target: ScanTarget) -> bool:
-        return bool(target.by_language("python") or target.by_language("javascript"))
+        return bool(target.by_languages("python", "javascript", "typescript"))
 
     def run(self, target: ScanTarget) -> list[Finding]:
         ignore = ",".join(f"**/{d}/**" for d in sorted(SKIPPED_DIRS))
@@ -45,7 +45,7 @@ class JscpdRunner(Runner):
                 "--silent",
                 "--reporters", "json",
                 "--output", out,
-                "--format", "python,javascript",
+                "--format", "python,javascript,typescript,tsx",
                 "--min-lines", str(MIN_LINES),
                 "--min-tokens", str(MIN_TOKENS),
                 "--ignore", ignore,

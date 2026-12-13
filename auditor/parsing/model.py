@@ -1,5 +1,5 @@
 """What the parser extracts from a file. Language-independent, so every AI
-check works the same way on Python and JavaScript."""
+check works the same way on Python, JavaScript and TypeScript."""
 
 from __future__ import annotations
 

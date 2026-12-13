@@ -57,3 +57,11 @@ def test_osv_groups_vulnerabilities_per_package():
     assert f.severity == "high"
     assert "a known vulnerability (CVE-2020-1)" in f.message  # same CVE under two ids counts once
     assert f.fix == "Upgrade lodash to 4.17.21 or later."
+
+
+def test_semgrep_classification_puts_weak_hash_before_secret():
+    from auditor.runners.semgrep import classify as semgrep_classify
+
+    assert semgrep_classify("python.lang.security.audit.md5-used-as-password.md5-used-as-password") == "weak-crypto"
+    assert semgrep_classify("javascript.express.security.code-string-concat.code-string-concat") == "code-injection"
+    assert semgrep_classify("generic.secrets.security.detected-generic-secret") == "secret"
