@@ -17,13 +17,15 @@ CONFIG = "p/default"
 
 # Keywords in Semgrep rule ids -> category, checked in order.
 KEYWORDS: list[tuple[tuple[str, ...], str]] = [
+    # Weak hashes first: "md5-used-as-password" names a hash problem, not a secret.
+    (("md5", "sha1", "weak-hash", "insecure-hash"), C.WEAK_CRYPTO),
     (("secret", "hardcoded", "api-key", "password"), C.SECRET),
     (("sql",), C.SQL_INJECTION),
     (("child-process", "subprocess", "shell", "command", "os-system", "exec-"), C.COMMAND_INJECTION),
-    (("eval", "code-injection", "function-constructor"), C.CODE_INJECTION),
+    (("eval", "code-injection", "function-constructor", "code-string-concat"), C.CODE_INJECTION),
     (("xss", "innerhtml", "dangerouslysetinnerhtml", "insecure-document-method"), C.XSS),
     (("pickle", "deserial", "yaml-load", "marshal"), C.INSECURE_DESERIALIZATION),
-    (("md5", "sha1", "weak-hash", "insecure-hash", "crypto"), C.WEAK_CRYPTO),
+    (("crypto",), C.WEAK_CRYPTO),
     (("random",), C.INSECURE_RANDOM),
     (("verify", "ssl", "tls", "cert"), C.TLS_DISABLED),
     (("debug",), C.INSECURE_CONFIG),
