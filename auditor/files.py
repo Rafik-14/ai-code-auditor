@@ -12,6 +12,10 @@ LANGUAGE_BY_EXTENSION = {
     ".mjs": "javascript",
     ".cjs": "javascript",
     ".jsx": "javascript",
+    ".ts": "typescript",
+    ".mts": "typescript",
+    ".cts": "typescript",
+    ".tsx": "typescript",
 }
 
 MANIFEST_PATTERNS = ("requirements*.txt", "package.json")
@@ -57,6 +61,9 @@ class ScanTarget:
 
     def by_language(self, language: str) -> list[str]:
         return [f for f in self.files if language_of(f) == language]
+
+    def by_languages(self, *languages: str) -> list[str]:
+        return [f for f in self.files if language_of(f) in languages]
 
     @property
     def manifests(self) -> list[str]:

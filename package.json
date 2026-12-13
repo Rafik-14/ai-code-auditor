@@ -3,7 +3,10 @@
   "private": true,
   "description": "Node-based scanners the auditor runs (ESLint, jscpd).",
   "devDependencies": {
+    "@typescript-eslint/eslint-plugin": "^8.75.0",
+    "@typescript-eslint/parser": "^8.75.0",
     "eslint": "^9.0.0",
-    "jscpd": "^4.0.0"
+    "jscpd": "^4.0.0",
+    "typescript": "^5.9.3"
   }
 }

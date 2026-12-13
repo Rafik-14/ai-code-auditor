@@ -53,10 +53,10 @@ class SemgrepRunner(Runner):
         return "pip install semgrep"
 
     def applies_to(self, target: ScanTarget) -> bool:
-        return bool(target.by_language("python") or target.by_language("javascript"))
+        return bool(target.by_languages("python", "javascript", "typescript"))
 
     def run(self, target: ScanTarget) -> list[Finding]:
-        files = target.by_language("python") + target.by_language("javascript")
+        files = target.by_languages("python", "javascript", "typescript")
         cmd = [find_executable("semgrep"), "scan", "--config", CONFIG, "--json", "--quiet", "--metrics", "off", *files]
         proc = run_command(cmd, cwd=target.root, timeout=600)
         if not proc.stdout.strip():

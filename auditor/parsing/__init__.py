@@ -1,4 +1,4 @@
-"""Parse Python and JavaScript into a language-independent structure.
+"""Parse Python, JavaScript and TypeScript into a language-independent structure.
 
     result = parse_file(Path("app.py"))
     for fn in result.functions: ...
@@ -20,22 +20,32 @@ from auditor.parsing.javascript import JavaScriptExtractor
 from auditor.parsing.model import Call, Comment, Function, Import, ParseResult, Raise, Return
 from auditor.parsing.python import PythonExtractor
 
-_EXTRACTORS = {"python": PythonExtractor, "javascript": JavaScriptExtractor}
+# TypeScript uses the JavaScript extractor: its grammar extends the JavaScript one with the
+# same node names, plus type annotations that the extractor simply walks past.
+_EXTRACTORS = {"python": PythonExtractor, "javascript": JavaScriptExtractor, "typescript": JavaScriptExtractor}
 
 
 @functools.cache
-def _parser(language: str) -> Parser:
-    if language == "python":
+def _parser(grammar_name: str) -> Parser:
+    if grammar_name == "python":
         import tree_sitter_python as grammar
-    elif language == "javascript":
+
+        return Parser(Language(grammar.language()))
+    if grammar_name == "javascript":
         import tree_sitter_javascript as grammar
-    else:
-        raise ValueError(f"unsupported language: {language}")
-    return Parser(Language(grammar.language()))
+
+        return Parser(Language(grammar.language()))
+    if grammar_name in ("typescript", "tsx"):
+        import tree_sitter_typescript as grammar
+
+        # .tsx needs its own grammar: `<T>x` is a type cast in .ts but a JSX tag in .tsx.
+        return Parser(Language(grammar.language_tsx() if grammar_name == "tsx" else grammar.language_typescript()))
+    raise ValueError(f"unsupported language: {grammar_name}")
 
 
 def parse_source(source: str, language: str, path: str = "<string>") -> ParseResult:
-    tree = _parser(language).parse(source.encode("utf-8"))
+    grammar_name = "tsx" if language == "typescript" and path.lower().endswith(".tsx") else language
+    tree = _parser(grammar_name).parse(source.encode("utf-8"))
     extractor = _EXTRACTORS[language]()
     extractor.walk(tree.root_node)
     return ParseResult(
@@ -54,7 +64,7 @@ def parse_source(source: str, language: str, path: str = "<string>") -> ParseRes
 def parse_file(path: Path, display_path: str | None = None) -> ParseResult:
     language = language_of(str(path))
     if language is None:
-        raise ValueError(f"not a Python or JavaScript file: {path}")
+        raise ValueError(f"not a Python, JavaScript or TypeScript file: {path}")
     source = path.read_text(encoding="utf-8", errors="replace")
     return parse_source(source, language, display_path or path.as_posix())
 
